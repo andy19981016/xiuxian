@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一念仙魔 - 墨意修仙卡牌模拟器</title>
+    <!-- 使用 Tailwind CSS 加速精美界面开发 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入谷歌印记字体以强化仙侠风骨 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=ZCOOL_XinYi&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Serif SC', serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-xinyi {
+            font-family: 'ZCOOL_XinYi', sans-serif;
+        }
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        /* 卡片堆叠视觉阴影 */
+        .card-shadow {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 40px rgba(16, 185, 129, 0.1);
+        }
+        /* 禁用默认拖拽 */
+        img, div {
+            -webkit-user-drag: none;
+        }
+    </style>
+</head>
+<body class="bg-stone-950 text-stone-100 overflow-hidden min-h-screen flex flex-col items-center justify-center relative">
+
+    <canvas id="bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-40 z-0"></canvas>
+
+    <!-- 顶部消息气泡通知 -->
+    <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 max-w-sm w-full px-4"></div>
+
+    <!-- 主容器 -->
+    <div class="relative w-full max-w-md h-screen max-h-[900px] flex flex-col justify-between p-4 z-10 overflow-hidden">
+        
+        <header class="flex items-center justify-between border-b border-stone-800/60 pb-3 mt-2">
+            <div class="flex flex-col">
+                <span class="text-xs text-stone-400 font-semibold uppercase tracking-widest flex items-center gap-1">
+                    <i class="fa-solid fa-scroll text-emerald-500"></i> 修仙年岁
+                </span>
+                <span class="text-xl font-bold font-xinyi text-amber-500" id="player-years">载入中...</span>
+            </div>
+            
+            <div class="text-center">
+                <div class="px-3 py-1 bg-emerald-950/40 border border-emerald-800/40 rounded-full shadow-inner animate-pulse">
+                    <span class="text-sm font-bold tracking-widest text-emerald-400 font-xinyi" id="player-realm">凡俗肉身</span>
+                </div>
+            </div>
+
+            <!-- AI 智导模式开关 -->
+            <div class="flex flex-col items-end">
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="ai-toggle" class="sr-only peer">
+                    <div class="w-9 h-5 bg-stone-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-stone-300 after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+                </label>
+                <span class="text-[10px] text-stone-400 mt-0.5 flex items-center gap-1">
+                    <i class="fa-solid fa-brain" id="ai-brain-icon"></i> AI 宿命
+                </span>
+            </div>
+        </header>
+
+        <div class="my-2 bg-stone-900/40 border border-stone-800/40 rounded-xl p-3 backdrop-blur-md">
+            <div class="flex justify-between text-xs text-stone-400 mb-1">
+                <span class="flex items-center gap-1">
+                    <i class="fa-solid fa-hourglass-half text-amber-500 animate-pulse"></i> 寿元大限
+                </span>
+                <span id="lifespan-text" class="font-bold text-amber-500 font-xinyi">0 / 100 载</span>
+            </div>
+            <div class="w-full bg-stone-950 h-2.5 rounded-full overflow-hidden border border-stone-850">
+                <div id="bar-lifespan" class="bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <section class="grid grid-cols-4 gap-2 my-1 bg-stone-900/20 p-3 rounded-2xl border border-stone-800/40 backdrop-blur-md">
+            <!-- 根骨 (Aptitude) -->
+            <div class="flex flex-col items-center relative group" id="stat-roots-container">
+                <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
+                    <span>根骨</span>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-roots"></i>
+                </div>
+                <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
+                    <div id="bar-roots" class="bg-gradient-to-r from-emerald-600 to-teal-400 h-full transition-all duration-300" style="width: 50%"></div>
+                </div>
+                <span id="val-roots" class="text-sm font-bold mt-1 text-emerald-400">50</span>
+            </div>
+
+            <!-- 声望 (Reputation) -->
+            <div class="flex flex-col items-center relative group" id="stat-rep-container">
+                <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
+                    <span>声望</span>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-reputation"></i>
+                </div>
+                <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
+                    <div id="bar-reputation" class="bg-gradient-to-r from-sky-600 to-indigo-400 h-full transition-all duration-300" style="width: 50%"></div>
+                </div>
+                <span id="val-reputation" class="text-sm font-bold mt-1 text-sky-400">50</span>
+            </div>
+
+            <!-- 道心 (Dao Heart) -->
+            <div class="flex flex-col items-center relative group" id="stat-will-container">
+                <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
+                    <span>道心</span>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-willpower"></i>
+                </div>
+                <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
+                    <div id="bar-willpower" class="bg-gradient-to-r from-violet-600 to-fuchsia-400 h-full transition-all duration-300" style="width: 50%"></div>
+                </div>
+                <span id="val-willpower" class="text-sm font-bold mt-1 text-violet-400">50</span>
+            </div>
+
+            <!-- 气运 (Luck) -->
+            <div class="flex flex-col items-center relative group" id="stat-luck-container">
+                <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
+                    <span>气运</span>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-luck"></i>
+                </div>
+                <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
+                    <div id="bar-luck" class="bg-gradient-to-r from-amber-600 to-yellow-400 h-full transition-all duration-300" style="width: 50%"></div>
+                </div>
+                <span id="val-luck" class="text-sm font-bold mt-1 text-amber-400">50</span>
+            </div>
+        </section>
+
+        <main class="flex-1 flex flex-col justify-center items-center relative my-3">
+            <!-- 决策预览提示（左侧/右侧的抉择文字） -->
+            <div id="choice-preview-left" class="absolute left-4 top-1/4 max-w-[120px] bg-red-950/90 border border-red-700/50 text-red-200 text-xs py-2 px-3 rounded-xl shadow-xl z-30 opacity-0 transition-opacity pointer-events-none text-center font-xinyi tracking-wide">
+                -
+            </div>
+            <div id="choice-preview-right" class="absolute right-4 top-1/4 max-w-[120px] bg-emerald-950/90 border border-emerald-700/50 text-emerald-200 text-xs py-2 px-3 rounded-xl shadow-xl z-30 opacity-0 transition-opacity pointer-events-none text-center font-xinyi tracking-wide">
+                -
+            </div>
+
+            <!-- AI 生成中 Loading 遮罩层 -->
+            <div id="ai-loading" class="absolute inset-0 flex flex-col justify-center items-center bg-stone-950/85 backdrop-blur-sm z-30 rounded-3xl opacity-0 pointer-events-none transition-all duration-300">
+                <div class="relative w-20 h-20">
+                    <div class="absolute inset-0 rounded-full border-4 border-amber-500/20"></div>
+                    <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-amber-500 animate-spin"></div>
+                    <div class="absolute inset-4 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center">
+                        <i class="fa-solid fa-yin-yang text-amber-500 text-2xl animate-pulse"></i>
+                    </div>
+                </div>
+                <p class="text-sm text-stone-300 mt-4 font-xinyi tracking-widest" id="loading-text">叩问天道，演绎机缘中...</p>
+            </div>
+
+            <!-- 卡片容器 -->
+            <div id="card-container" class="relative w-full max-w-[320px] h-[370px] sm:h-[400px] flex items-center justify-center">
+                <!-- 底部垫底卡片（增加层次感） -->
+                <div class="absolute w-[92%] h-[95%] bg-stone-900/60 border border-stone-800/40 rounded-3xl translate-y-3 scale-95 shadow-md -z-10 transition-transform duration-300"></div>
+                <div class="absolute w-[96%] h-[98%] bg-stone-900/80 border border-stone-800/60 rounded-3xl translate-y-1.5 scale-98 shadow-md -z-10 transition-transform duration-300"></div>
+
+                <!-- 真实交互顶层卡片 -->
+                <div id="active-card" class="w-full h-full bg-gradient-to-b from-stone-900 to-stone-950 border border-stone-800/80 rounded-3xl p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing card-shadow select-none relative overflow-hidden transition-all duration-200">
+                    <!-- 背景斑驳墨意 -->
+                    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/10 via-transparent to-transparent opacity-50 pointer-events-none"></div>
+
+                    <!-- 卡片头部 -->
+                    <div class="flex items-center gap-3 border-b border-stone-800/40 pb-3 relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-stone-800/60 border border-stone-700/40 flex items-center justify-center text-3xl shadow-inner relative overflow-hidden" id="card-avatar">
+                            🔮
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xs text-stone-400 font-semibold tracking-wider" id="card-character-title">寻仙之人</span>
+                            <h3 class="text-sm font-bold text-amber-100" id="card-character-name">神秘白发修士</h3>
+                        </div>
+                    </div>
+
+                    <!-- 卡片中部：天道描述 -->
+                    <div class="flex-1 flex items-center justify-center py-4 relative z-10">
+                        <p class="text-xs leading-relaxed text-stone-300 text-center select-none font-sans" id="card-description">
+                            修仙界无上密道在你面前徐徐展开。拖曳卡片，向左滑动拒绝诱惑，向右滑动迎接宿命的契机...
+                        </p>
+                    </div>
+
+                    <!-- 卡牌底部：指引 -->
+                    <div class="flex items-center justify-between text-[11px] text-stone-500 border-t border-stone-800/40 pt-3 relative z-10">
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-chevron-left animate-pulse"></i> 左滑: <span id="hint-left" class="text-stone-400 font-xinyi">拒绝</span></span>
+                        <span class="flex items-center gap-1">右滑: <span id="hint-right" class="text-stone-400 font-xinyi">探索</span> <i class="fa-solid fa-chevron-right animate-pulse"></i></span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="flex flex-col gap-2 pb-3">
+            <!-- 手动辅助按钮 -->
+            <div class="flex justify-around items-center gap-4 px-6">
+                <button id="btn-left" class="w-11 h-11 rounded-full border border-red-950 bg-red-950/20 flex items-center justify-center hover:bg-red-950/40 active:scale-95 transition-all text-red-400 group">
+                    <i class="fa-solid fa-xmark text-lg group-hover:rotate-90 transition-transform"></i>
+                </button>
+                <span class="text-xs text-stone-500 font-semibold tracking-widest font-xinyi">← 违逆红尘 | 顺其天命 →</span>
+                <button id="btn-right" class="w-11 h-11 rounded-full border border-emerald-950 bg-emerald-950/20 flex items-center justify-center hover:bg-emerald-950/40 active:scale-95 transition-all text-emerald-400 group">
+                    <i class="fa-solid fa-check text-lg group-hover:scale-125 transition-transform"></i>
+                </button>
+            </div>
+
+            <!-- 修炼历史纪事 -->
+            <div class="bg-stone-900/20 border border-stone-800/40 rounded-xl p-3 h-20 overflow-y-auto" id="history-log">
+                <p class="text-[11px] text-stone-500 text-center pt-2">天地初开，道友迈出凡俗第一步...</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 1. 初始涅槃求仙界面 -->
+    <div id="screen-setup" class="fixed inset-0 bg-stone-950/95 flex flex-col justify-center items-center p-6 z-40 backdrop-blur-md transition-all duration-300">
+        <div class="w-full max-w-sm bg-stone-900/50 border border-stone-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col gap-5">
+            <div class="text-center">
+                <h1 class="text-2xl font-black font-xinyi text-amber-500 tracking-wider">涅槃求仙谱</h1>
+                <p class="text-xs text-stone-400 mt-2">凡俗肉身仅享百载寿元，唯有破境方得延命！</p>
+            </div>
+
+            <!-- 道号输入 -->
+            <div class="flex flex-col gap-2">
+                <label class="text-xs text-stone-400 tracking-wider font-semibold">尊姓道号</label>
+                <input type="text" id="input-name" placeholder="忘川仙尊..." value="王小凡" class="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-2.5 text-stone-100 text-sm focus:border-emerald-600 focus:outline-none transition-colors">
+            </div>
+
+            <!-- 选择天资 -->
+            <div class="flex flex-col gap-2">
+                <label class="text-xs text-stone-400 tracking-wider font-semibold">天生仙骨 (三选一)</label>
+                <div class="grid grid-cols-1 gap-2">
+                    <button class="talent-btn p-3 bg-stone-950 border border-emerald-800/40 rounded-xl text-left hover:border-emerald-600 transition-all group flex justify-between items-center" data-talent="roots">
+                        <div>
+                            <p class="text-xs font-bold text-stone-200">【无上仙灵根】</p>
+                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【根骨】（更易破境）</p>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-emerald-500 opacity-0 group-[.selected]:opacity-100"></i>
+                    </button>
+                    <button class="talent-btn p-3 bg-stone-950 border border-violet-800/40 rounded-xl text-left hover:border-violet-600 transition-all group flex justify-between items-center selected" data-talent="will">
+                        <div>
+                            <p class="text-xs font-bold text-stone-200">【凡人道心】</p>
+                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【道心】（守御灵台）</p>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-emerald-500 opacity-0 group-[.selected]:opacity-100"></i>
+                    </button>
+                    <button class="talent-btn p-3 bg-stone-950 border border-amber-800/40 rounded-xl text-left hover:border-amber-600 transition-all group flex justify-between items-center" data-talent="luck">
+                        <div>
+                            <p class="text-xs font-bold text-stone-200">【天道宠儿】</p>
+                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【气运】（仙缘加身）</p>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-emerald-500 opacity-0 group-[.selected]:opacity-100"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-start" class="w-full bg-gradient-to-r from-emerald-800 to-teal-700 border border-emerald-600 text-stone-100 text-sm py-3 rounded-xl font-bold font-xinyi tracking-widest shadow-lg shadow-emerald-950/40 hover:brightness-110 active:scale-98 transition-all">
+                开启逆天途 <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. 陨落/飞升结算界面 -->
+    <div id="screen-gameover" class="fixed inset-0 bg-stone-950/98 flex flex-col justify-center items-center p-6 z-40 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
+        <div class="w-full max-w-sm bg-stone-900/50 border border-stone-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col gap-6 text-center">
+            
+            <div class="relative w-28 h-28 mx-auto flex items-center justify-center rounded-full bg-stone-950 border-2 border-dashed border-stone-800 mb-2">
+                <!-- 旋转太极 -->
+                <div class="absolute inset-2 border border-stone-800 rounded-full animate-spin"></div>
+                <span id="end-status-icon" class="text-5xl">🪦</span>
+            </div>
+
+            <div>
+                <h1 class="text-3xl font-black font-xinyi text-red-500 tracking-wider" id="end-title">道消身陨</h1>
+                <p class="text-sm text-stone-400 mt-2" id="end-subtitle">红尘万载终是一场空，你的仙路戛然而止。</p>
+            </div>
+
+            <!-- 结算详情 -->
+            <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4 flex flex-col gap-2.5 text-left text-xs text-stone-300">
+                <div class="flex justify-between border-b border-stone-800/40 pb-1.5">
+                    <span>道友尊号</span>
+                    <span id="end-name" class="font-bold text-amber-500">王大侠</span>
+                </div>
+                <div class="flex justify-between border-b border-stone-800/40 pb-1.5">
+                    <span>修行境界</span>
+                    <span id="end-realm" class="font-bold text-emerald-400">练气期</span>
+                </div>
+                <div class="flex justify-between border-b border-stone-800/40 pb-1.5">
+                    <span>生存年岁</span>
+                    <span id="end-years" class="font-bold text-sky-400">12 载</span>
+                </div>
+                <div class="flex flex-col mt-1 gap-1">
+                    <span class="text-stone-500">天道批语</span>
+                    <p id="end-message" class="text-stone-400 italic text-center font-serif leading-relaxed mt-1">
+                        “时运不济，道心失守。在寻仙路上迷茫前行，终究化为了荒野中一具累累白骨。”
+                    </p>
+                </div>
+            </div>
+
+            <button id="btn-restart" class="w-full bg-gradient-to-r from-amber-700 to-yellow-600 border border-amber-600 text-stone-100 text-sm py-3 rounded-xl font-bold font-xinyi tracking-widest shadow-lg hover:brightness-110 active:scale-98 transition-all">
+                魂归仙门：重塑肉身
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        const stats = {
+            roots: 50,      // 根骨
+            reputation: 50, // 声望
+            willpower: 50,  // 道心
+            luck: 50        // 气运
+        };
+
+        const player = {
+            name: "王小凡",
+            years: 0,
+            realmIndex: 0,
+            selectedTalent: 'will',
+            aiEnabled: false,
+            get maxLifespan() {
+                // 每提升一个境界增加100年寿命上限
+                return (this.realmIndex + 1) * 100;
+            }
+        };
+
+        const realms = [
+            "凡俗肉身", "练气期", "筑基期", "结丹期", "元婴期", 
+            "化神期", "合体期", "大乘期", "渡劫期", "飞升神界"
+        ];
+
+        // 简易自制声效合成器 (Web Audio API)
+        const audio = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playGong() { // 敲磬声
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 1.5);
+            },
+            playClick() { // 按键声
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            },
+            playThunder() { // 天劫雷霆
+                this.init();
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 2;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(100, now);
+                filter.frequency.exponentialRampToValueAtTime(10, now + 1.5);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+                noise.stop(now + 1.5);
+            }
+        };
+
+        const localCardsDeck = [
+            {
+                title: "神秘古卷",
+                character: "无名遗骸",
+                avatar: "💀",
+                description: "你在山崖之下发现一具仙逝已久的累累白骨，其怀中抱着一卷泛黄、发出荧光的不知名古卷。",
+                leftOption: "不敬逝者，拿走古卷",
+                leftEffects: { roots: 10, reputation: -10, willpower: 5, luck: 15 },
+                rightOption: "躬身安葬，随后离去",
+                rightEffects: { roots: -5, reputation: 15, willpower: 10, luck: -5 }
+            },
+            {
+                title: "天降流星",
+                character: "天外流光",
+                avatar: "☄️",
+                description: "深夜冥想时，一道赤红妖星划破长空，坠入你所在的宗门后山，灵气翻涌！",
+                leftOption: "立即前去，夺取天宝",
+                leftEffects: { roots: 15, reputation: 0, willpower: -5, luck: -10 },
+                rightOption: "谨慎避让，固守洞府",
+                rightEffects: { roots: -5, reputation: 5, willpower: 10, luck: 5 }
+            },
+            {
+                title: "凡尘家书",
+                character: "宗门信使",
+                avatar: "✉️",
+                description: "信使送来你在凡俗家乡的信件，得知双亲重病。但你正处于突破关隘的关键时期，一旦破境能增加百年寿元！",
+                leftOption: "不理红尘，闭关突破",
+                leftEffects: { roots: 10, reputation: -15, willpower: 10, luck: -5 },
+                rightOption: "斩断闭关，回乡尽孝",
+                rightEffects: { roots: -10, reputation: 15, willpower: -15, luck: 15 }
+            },
+            {
+                title: "同门挑衅",
+                character: "刁刁师兄",
+                avatar: "👺",
+                description: "张师兄在宗门大比前公然讥讽你，说你不过是走了狗屎运的杂役，扬言要在擂台上将你废掉。",
+                leftOption: "忍气吞声，主动退赛",
+                leftEffects: { roots: -5, reputation: -15, willpower: 15, luck: 5 },
+                rightOption: "立生死状，擂台死战",
+                rightEffects: { roots: 10, reputation: 15, willpower: -10, luck: -10 }
+            },
+            {
+                title: "魔道妖女",
+                character: "魔宗妖女",
+                avatar: "🦊",
+                description: "夜里，一位身负重伤、美貌动人的合欢宗魔女闯入你的药圃，以双修秘术换取你的庇护。",
+                leftOption: "坚守正道，一剑斩之",
+                leftEffects: { roots: -5, reputation: 15, willpower: 15, luck: -15 },
+                rightOption: "暗中双修，金屋藏娇",
+                rightEffects: { roots: 15, reputation: -15, willpower: -15, luck: 10 }
+            },
+            {
+                title: "炼丹仙炉",
+                character: "宗门长老",
+                avatar: "⚱️",
+                description: "长老需要童子协助炼制六品‘淬魂金丹’，需要提供大量本源骨血，报酬是成丹后的仙丹分润。",
+                leftOption: "拒绝提炼，保全气血",
+                leftEffects: { roots: 5, reputation: -10, willpower: 5, luck: 0 },
+                rightOption: "献祭精血，博取仙丹",
+                rightEffects: { roots: -15, reputation: 10, willpower: 15, luck: 15 }
+            },
+            {
+                title: "灵狐报恩",
+                character: "三尾灵狐",
+                avatar: "🦊",
+                description: "一只中了剧毒的三尾雪狐倒在你脚边，它口衔一块极为古朴、刻满铭文的龙纹玉牌。",
+                leftOption: "一刀剥皮，取玉夺命",
+                leftEffects: { roots: 10, reputation: -15, willpower: -10, luck: 15 },
+                rightOption: "输送灵力，救治生灵",
+                rightEffects: { roots: -5, reputation: 10, willpower: 15, luck: 15 }
+            },
+            {
+                title: "神秘古迹",
+                character: "无言石碑",
+                avatar: "🗿",
+                description: "秘境深处有一座通天石碑，上面刻满了远古铭文。若强行阅读有失魂危险，但也可能获得惊人悟性！",
+                leftOption: "强行参悟，直窥天道",
+                leftEffects: { roots: 15, reputation: 0, willpower: -15, luck: 10 },
+                rightOption: "稳扎稳打，只拓碑文",
+                rightEffects: { roots: 5, reputation: 10, willpower: 10, luck: -5 }
+            }
+        ];
+
+        let activeCardIndex = 0;
+        let cardHistory = [];
+
+        async function fetchAICard() {
+            showAILoading(true, "命运轮转，天道感应中...");
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `你是一个仙侠修仙文字游戏的"天道演绎系统"（Master Game Director）。
+你需要扮演天道，根据玩家当前的角色数据、修行境界和历史状态，生成一张带有左滑/右滑选项的宿命抉择卡。
+你需要返回严格的JSON格式数据，不能包含 markdown 代码块包裹，也不要说多余的话。
+
+【约束规则】：
+1. 属性变更值（effects）必须严格属于以下集合之一：{-15, -10, -5, 0, 5, 10, 15}。代表大、中、小三个档位。绝对不要生成除这七个数字以外的任何数值！
+2. 角色姓名：${player.name}。当前境界：${realms[player.realmIndex]}。
+3. 当前状态属性值：根骨: ${stats.roots}, 声望: ${stats.reputation}, 道心: ${stats.willpower}, 气运: ${stats.luck}。
+4. 当前生存年龄: ${player.years} 载，本境界最大寿元: ${player.maxLifespan} 载。
+   * 特别注意：如果玩家岁数逼近寿元上限，请在剧情描述中给予“气血衰败”、“大限将至”相关的紧迫感提示，并允许提供能显著“增骨强筋以破境延命”或付出极大代价打破枷锁的选择。
+5. 属性吉祸护航规则：
+   * 【江湖救急】：当声望在 [60, 99] 之间时，其他任意一项属性（根骨、道心、气运）归0会有50%几率（声望大于等于80时为60%）触发“豪杰相助”或“故交救援”从而恢复到20点。
+   * 【天命之子】：当气运在 [60, 99] 之间时，其他任意一项属性（根骨、声望、道心）升至100（触及物极必反致死）时，会有50%几率（气运大于等于80时为60%）触发“天命消灾”将膨胀属性压制并安全排泄回80点。
+   请在你的剧情描述中，对于声望高、气运高者公信力显现或逢凶化吉，加入适当的史诗级宿命感暗示。
+6. 事件描述应该极其符合东方古典玄幻仙侠小说风格，字数控制在120字内。
+7. 必须返回符合如下JSON Schema格式的数据：
+{
+  "title": "事件简短主题 (4字)",
+  "character": "出场角色/危机来源 (例如：掌门真人/劫掠魔修)",
+  "avatar": "对应单一Emoji符号",
+  "description": "事件具体发生场景详细描述（融入寿元、年龄、当前仙门境况）",
+  "leftOption": "向左滑选择的决定(如拒绝或某选择)",
+  "leftEffects": { "roots": 根骨变动值, "reputation": 声望变动值, "willpower": 道心变动值, "luck": 气运变动值 },
+  "rightOption": "向右滑选择的决定",
+  "rightEffects": { "roots": 根骨变动值, "reputation": 声望变动值, "willpower": 道心变动值, "luck": 气运变动值 }
+}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `请天道演绎下一段劫难：玩家目前在修仙界生存了 ${player.years} 载，大限为 ${player.maxLifespan} 载。玩家的选择历史有：${cardHistory.slice(-3).join(" -> ")}。请给予一个扣人心弦的宿命抉择卡。` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json"
+                }
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        const textData = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (textData) {
+                            const parsedCard = JSON.parse(textData);
+                            showAILoading(false);
+                            return parsedCard;
+                        }
+                    }
+                } catch (err) {
+                    console.debug(`API尝试失败，进行第 ${attempt + 1} 次退避...`, err);
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+
+            showAILoading(false);
+            showToast("⚠️ 天道反噬，玄能受阻，已启用本地命运演绎。");
+            return getFallbackLocalCard();
+        }
+
+        function getFallbackLocalCard() {
+            const index = Math.floor(Math.random() * localCardsDeck.length);
+            return { ...localCardsDeck[index] };
+        }
+
+        const activeCard = document.getElementById('active-card');
+        const cardContainer = document.getElementById('card-container');
+        const leftPreview = document.getElementById('choice-preview-left');
+        const rightPreview = document.getElementById('choice-preview-right');
+
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let currentCardData = null;
+
+        function initCardInteraction() {
+            activeCard.addEventListener('mousedown', dragStart);
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('mouseup', dragEnd);
+
+            activeCard.addEventListener('touchstart', dragStart, { passive: true });
+            document.addEventListener('touchmove', dragMove, { passive: false });
+            document.addEventListener('touchend', dragEnd);
+        }
+
+        function dragStart(e) {
+            if (document.getElementById('ai-loading').style.opacity === '1') return; 
+            isDragging = true;
+            activeCard.classList.remove('transition-all', 'duration-200');
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            startX = clientX;
+            startY = clientY;
+        }
+
+        function dragMove(e) {
+            if (!isDragging) return;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const deltaX = clientX - startX;
+            const deltaY = clientY - startY;
+
+            const rotate = deltaX * 0.1;
+            activeCard.style.transform = `translate(${deltaX}px, ${deltaY * 0.2}px) rotate(${rotate}deg)`;
+
+            const threshold = 50; 
+            if (deltaX < -threshold) { 
+                leftPreview.style.opacity = Math.min(1, Math.abs(deltaX) / 150);
+                rightPreview.style.opacity = 0;
+                highlightAttributesPreview('left');
+            } else if (deltaX > threshold) { 
+                rightPreview.style.opacity = Math.min(1, Math.abs(deltaX) / 150);
+                leftPreview.style.opacity = 0;
+                highlightAttributesPreview('right');
+            } else {
+                leftPreview.style.opacity = 0;
+                rightPreview.style.opacity = 0;
+                clearAttributesHighlight();
+            }
+        }
+
+        function dragEnd(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            activeCard.classList.add('transition-all', 'duration-200');
+
+            const deltaX = (e.changedTouches ? e.changedTouches[0].clientX : e.clientX) - startX;
+            const swipeThreshold = 100; 
+
+            if (deltaX < -swipeThreshold) {
+                animateOut('left');
+            } else if (deltaX > swipeThreshold) {
+                animateOut('right');
+            } else {
+                activeCard.style.transform = '';
+                leftPreview.style.opacity = 0;
+                rightPreview.style.opacity = 0;
+                clearAttributesHighlight();
+            }
+        }
+
+        function animateOut(direction) {
+            const flyX = direction === 'left' ? -500 : 500;
+            activeCard.style.transform = `translate(${flyX}px, 0px) rotate(${flyX * 0.1}deg)`;
+            activeCard.style.opacity = '0';
+
+            leftPreview.style.opacity = 0;
+            rightPreview.style.opacity = 0;
+            clearAttributesHighlight();
+
+            setTimeout(() => {
+                applyChoice(direction);
+            }, 200);
+        }
+
+        function highlightAttributesPreview(dir) {
+            if (!currentCardData) return;
+            const effects = dir === 'left' ? currentCardData.leftEffects : currentCardData.rightEffects;
+            updateDot('roots', effects.roots);
+            updateDot('reputation', effects.reputation);
+            updateDot('willpower', effects.willpower);
+            updateDot('luck', effects.luck);
+        }
+
+        function updateDot(id, val) {
+            const dot = document.getElementById(`dot-${id}`);
+            if (!dot) return;
+            
+            if (val && val !== 0) {
+                dot.className = "fa-solid fa-circle transition-all duration-300";
+                
+                // 仅限大(15)、中(10)、小(5)三档缩放，保持精简不遮挡属性
+                let scale = 1.0;
+                const absVal = Math.abs(val);
+                if (absVal <= 5) {
+                    scale = 1.0; // 小
+                } else if (absVal <= 10) {
+                    scale = 1.35; // 中
+                } else {
+                    scale = 1.7; // 大 (控制在1.7倍，绝不遮挡)
+                }
+                
+                dot.style.transform = `scale(${scale})`;
+                dot.style.opacity = '1';
+                
+                if (val > 0) {
+                    dot.classList.add('text-emerald-400');
+                    dot.classList.remove('text-red-500', 'text-transparent');
+                } else {
+                    dot.classList.add('text-red-500');
+                    dot.classList.remove('text-emerald-400', 'text-transparent');
+                }
+            } else {
+                dot.className = "fa-solid fa-circle text-transparent";
+                dot.style.transform = 'scale(0)';
+                dot.style.opacity = '0';
+            }
+        }
+
+        function clearAttributesHighlight() {
+            ['roots', 'reputation', 'willpower', 'luck'].forEach(id => {
+                const dot = document.getElementById(`dot-${id}`);
+                if (dot) {
+                    dot.className = "fa-solid fa-circle text-transparent";
+                    dot.style.transform = 'scale(0)';
+                    dot.style.opacity = '0';
+                }
+            });
+        }
+
+        function applyChoice(dir) {
+            audio.playClick();
+            const effects = dir === 'left' ? currentCardData.leftEffects : currentCardData.rightEffects;
+            const optText = dir === 'left' ? currentCardData.leftOption : currentCardData.rightOption;
+
+            cardHistory.push(currentCardData.title + ":" + optText);
+
+            // 属性变化相加
+            stats.roots = Math.max(0, Math.min(100, stats.roots + (effects.roots || 0)));
+            stats.reputation = Math.max(0, Math.min(100, stats.reputation + (effects.reputation || 0)));
+            stats.willpower = Math.max(0, Math.min(100, stats.willpower + (effects.willpower || 0)));
+            stats.luck = Math.max(0, Math.min(100, stats.luck + (effects.luck || 0)));
+
+            logActionHistory(currentCardData.title, optText, effects);
+
+            // 生存年岁加 1~5 载
+            player.years += Math.floor(Math.random() * 5) + 1;
+
+            // 属性同步UI
+            updateStatsUI();
+
+            // 验证是否破境（优先于结算判断，若破境可提升寿元上限，从而免于寿元暴毙）
+            checkRealmUpgrade();
+
+            // 验证是否陨落或飞升 (包含江湖救急和天命救命逻辑)
+            if (checkGameOverConditions()) {
+                return; 
+            }
+
+            loadNextCard();
+        }
+
+        function updateStatsUI() {
+            const maxL = player.maxLifespan;
+            document.getElementById('player-years').innerText = `${player.years} 载`;
+            document.getElementById('player-realm').innerText = realms[player.realmIndex];
+            document.getElementById('lifespan-text').innerText = `${player.years} / ${maxL} 载`;
+
+            // 寿元进度条（绿色->红色）
+            const remainingLifespan = Math.max(0, maxL - player.years);
+            const lifespanPct = Math.max(0, Math.min(100, (remainingLifespan / maxL) * 100));
+            const barLifespan = document.getElementById('bar-lifespan');
+            barLifespan.style.width = `${lifespanPct}%`;
+
+            if (lifespanPct <= 20) {
+                barLifespan.className = "bg-gradient-to-r from-red-600 to-red-500 h-full transition-all duration-300 animate-pulse";
+            } else if (lifespanPct <= 50) {
+                barLifespan.className = "bg-gradient-to-r from-red-500 via-amber-600 to-amber-500 h-full transition-all duration-300";
+            } else {
+                barLifespan.className = "bg-gradient-to-r from-red-500 via-amber-500 to-emerald-500 h-full transition-all duration-300";
+            }
+
+            updateBar('roots', stats.roots);
+            updateBar('reputation', stats.reputation);
+            updateBar('willpower', stats.willpower);
+            updateBar('luck', stats.luck);
+        }
+
+        function updateBar(id, val) {
+            const bar = document.getElementById(`bar-${id}`);
+            const text = document.getElementById(`val-${id}`);
+            bar.style.width = `${val}%`;
+            text.innerText = val;
+
+            if (val <= 15) {
+                text.className = "text-sm font-black mt-1 text-red-500 animate-bounce";
+            } else if (val >= 85) {
+                text.className = "text-sm font-black mt-1 text-amber-400 animate-pulse";
+            } else {
+                const colorMap = {
+                    roots: 'text-emerald-400',
+                    reputation: 'text-sky-400',
+                    willpower: 'text-violet-400',
+                    luck: 'text-amber-400'
+                };
+                text.className = `text-sm font-bold mt-1 ${colorMap[id]}`;
+            }
+        }
+
+        function logActionHistory(title, choice, effs) {
+            const historyLog = document.getElementById('history-log');
+            const item = document.createElement('p');
+            item.className = "text-[11px] text-stone-400 mb-1 border-b border-stone-800/20 pb-1";
+
+            let details = [];
+            if (effs.roots) details.push(`根骨${effs.roots > 0 ? '+' : ''}${effs.roots}`);
+            if (effs.reputation) details.push(`声望${effs.reputation > 0 ? '+' : ''}${effs.reputation}`);
+            if (effs.willpower) details.push(`道心${effs.willpower > 0 ? '+' : ''}${effs.willpower}`);
+            if (effs.luck) details.push(`气运${effs.luck > 0 ? '+' : ''}${effs.luck}`);
+
+            const detText = details.length ? `(${details.join(", ")})` : "";
+            item.innerHTML = `【${player.years}载·${title}】你选择“<span class="text-amber-500">${choice}</span>” ${detText}`;
+            historyLog.prepend(item);
+        }
+
+        function logSpecialEvent(title, detail) {
+            const historyLog = document.getElementById('history-log');
+            const item = document.createElement('p');
+            item.className = "text-[11px] text-amber-400 font-semibold mb-1 border-b border-stone-800/20 pb-1";
+            item.innerHTML = `🌟【${player.years}载·${title}】${detail}`;
+            historyLog.prepend(item);
+        }
+
+        function checkRealmUpgrade() {
+            // 晋升公式：(当前索引 + 1) * 10
+            const reqBase = (player.realmIndex + 1) * 10;
+            // 境界跃迁，且最高不超过最后飞升境
+            if (stats.roots >= reqBase && stats.willpower >= reqBase && player.realmIndex < realms.length - 1) {
+                player.realmIndex++;
+                audio.playGong();
+                const nextL = (player.realmIndex + 1) * 100;
+                showToast(`🎉 破境！晋升至【${realms[player.realmIndex]}】！寿元大限增至 ${nextL} 载！`, "emerald");
+                
+                // 如果刚好达到终极境界【飞升神界】(Index 9)
+                if (player.realmIndex === realms.length - 1) {
+                    setTimeout(() => {
+                        checkGameOverConditions();
+                    }, 1000);
+                }
+            }
+        }
+
+        function checkGameOverConditions() {
+            const maxL = player.maxLifespan;
+
+            // 1. 得道成仙 (达到飞升神界)
+            if (player.realmIndex >= realms.length - 1) {
+                triggerEndGame("得道成仙", "恭喜道友！你历经无数重雷劫与红尘劫难，将精、气、神锤炼至混元圆满，最终冲破渡劫雷云，白日飞升成仙！彻底跳出红尘三界，不受寿元大限约束！", "👼", true);
+                return true;
+            }
+
+            // 2. 寿元已尽 (达到最大上限未能破境)
+            if (player.years >= maxL) {
+                triggerEndGame("寿元已尽", `你终究未能在大限（${maxL}载）来临前勘破下一重天的机缘。大限将至，白发垂暮，你在一声释怀的长叹中合上双眼，化作仙陵土丘。`, "⏳");
+                return true;
+            }
+
+            // --- 新增：【江湖救急】（声望 >= 60 且 < 100，其他属性归零救急） ---
+            const zeroAttributes = [];
+            if (stats.roots <= 0) zeroAttributes.push('roots');
+            if (stats.willpower <= 0) zeroAttributes.push('willpower');
+            if (stats.luck <= 0) zeroAttributes.push('luck');
+
+            if (zeroAttributes.length > 0 && stats.reputation >= 60 && stats.reputation < 100) {
+                const prob = stats.reputation >= 80 ? 0.6 : 0.5;
+                if (Math.random() < prob) {
+                    zeroAttributes.forEach(attr => {
+                        stats[attr] = 20; // 挽救至安全水位
+                        const attrChinese = { roots: '根骨', willpower: '道心', luck: '气运' }[attr];
+                        showToast(`🤝【江湖救急】你声望显赫（${stats.reputation}），正邪高手感念昔日恩义，强行将你的【${attrChinese}】从寂灭边缘拉回！`, "emerald");
+                        logSpecialEvent(`江湖救急`, `声望动乾坤！八方道友联手施救，护住你的【${attrChinese}】（重置为20）免于寂灭之灾。`);
+                    });
+                    updateStatsUI();
+                    return false; // 终止死亡，继续游戏
+                }
+            }
+
+            // --- 新增：【天命之子】（气运 >= 60 且 < 100，其他属性爆满100消灾） ---
+            const maxAttributes = [];
+            if (stats.roots >= 100) maxAttributes.push('roots');
+            if (stats.reputation >= 100) maxAttributes.push('reputation');
+            if (stats.willpower >= 100) maxAttributes.push('willpower');
+
+            if (maxAttributes.length > 0 && stats.luck >= 60 && stats.luck < 100) {
+                const prob = stats.luck >= 80 ? 0.6 : 0.5;
+                if (Math.random() < prob) {
+                    maxAttributes.forEach(attr => {
+                        stats[attr] = 80; // 强行压制并宣泄狂暴力量至安全水位
+                        const attrChinese = { roots: '根骨', reputation: '声望', willpower: '道心' }[attr];
+                        showToast(`🌟【天命之子】你气运熏天（${stats.luck}），天意垂青，大道生光，强行帮你压制和宣泄了多余的【${attrChinese}】！`, "amber");
+                        logSpecialEvent(`天命之子`, `天意避死劫！冥冥中宇宙法则反哺，宣泄了你狂暴的【${attrChinese}】（强行压制回80），保住仙躯。`);
+                    });
+                    updateStatsUI();
+                    return false; // 终止死亡，继续游戏
+                }
+            }
+
+            // 3. 属性归 0 (下限崩溃)
+            let endReason = "";
+            let endTitle = "";
+            let icon = "💀";
+
+            if (stats.roots <= 0) {
+                endTitle = "身陨道消";
+                endReason = "你的【根骨】降至冰点。仙躯凡胎不堪重负，百脉寸寸枯竭，在一次平庸的吐纳中经脉逆流，最终在洞府里羽化而去。";
+                icon = "🩸";
+            } else if (stats.reputation <= 0) {
+                endTitle = "身陨道消";
+                endReason = "你的【声望】跌入谷底。在修仙界落得欺名盗世、人人喊打的下场。宗门视你为耻，正邪两道发下九幽追杀令，终遭万人围剿，形神俱灭。";
+                icon = "👺";
+            } else if (stats.willpower <= 0) {
+                endTitle = "走火入魔";
+                endReason = "你的【道心】彻底崩溃。千载孤寂与贪嗔痴念化为无穷心魔，你丧失了求道意志，神智沦丧，化作了一具只知杀戮的行尸走肉。";
+                icon = "👁️";
+            } else if (stats.luck <= 0) {
+                endTitle = "身陨道消";
+                endReason = "你的【气运】耗尽。天命厌弃，霉运缠身。闭关时无端招引九天神雷，连人带洞府被轰成一片飞灰。";
+                icon = "⚡";
+            }
+            // 4. 属性满 100 (物极必反 - 上限爆仓)
+            else if (stats.roots >= 100) {
+                endTitle = "身陨道消";
+                endReason = "你的【根骨】强到极致，天地灵气过度溢满。凡人躯壳无法承载浩瀚灵能，最终在万道仙光冲天而起时，爆体化为了天地的养分。";
+                icon = "💥";
+            } else if (stats.reputation >= 100) {
+                endTitle = "举世不容";
+                endReason = "你的【声望】功高震天，名震诸天万界。但也因此触碰到了隐世老怪与九天仙帝的道统禁忌，引来无兆雷罚，被强行抹杀。";
+                icon = "👑";
+            } else if (stats.willpower >= 100) {
+                endTitle = "太上忘情";
+                endReason = "你的【道心】圆满极致，彻底斩断了红尘羁绊与七情六欲。你丧失了凡人与自我意识，与冰冷的宇宙秩序同化，融为了天道齿轮的一部分。";
+                icon = "☯️";
+            } else if (stats.luck >= 100) {
+                endTitle = "天妒大劫";
+                endReason = "你的【气运】过于逆天，夺尽天地造化，招致诸天妒忌。最恐怖的‘混沌灭世神雷’提前跨界降临，任你万般神通，亦在极乐鸿运中化为虚无。";
+                icon = "☄️";
+            }
+
+            if (endTitle !== "") {
+                triggerEndGame(endTitle, endReason, icon);
+                return true;
+            }
+            return false;
+        }
+
+        function triggerEndGame(title, desc, icon, isVictory = false) {
+            if (isVictory) {
+                audio.playGong();
+            } else {
+                audio.playThunder();
+            }
+            document.getElementById('end-title').innerText = title;
+            document.getElementById('end-title').className = `text-3xl font-black font-xinyi ${isVictory ? 'text-amber-500 animate-pulse' : 'text-red-500'} tracking-wider`;
+            document.getElementById('end-subtitle').innerText = isVictory ? "功德圆满，羽化登仙！" : "红尘大梦一场空，你的修仙长路戛然而止。";
+            document.getElementById('end-status-icon').innerText = icon;
+            document.getElementById('end-name').innerText = player.name;
+            document.getElementById('end-realm').innerText = isVictory ? "飞升神界" : realms[player.realmIndex];
+            document.getElementById('end-years').innerText = `${player.years} 载`;
+            document.getElementById('end-message').innerText = `“${desc}”`;
+
+            const goScreen = document.getElementById('screen-gameover');
+            goScreen.classList.remove('pointer-events-none', 'opacity-0');
+        }
+
+        async function loadNextCard() {
+            activeCard.style.transform = 'scale(0.9)';
+            activeCard.style.opacity = '0';
+
+            let cardData;
+            if (player.aiEnabled) {
+                cardData = await fetchAICard();
+            } else {
+                cardData = getFallbackLocalCard();
+            }
+
+            currentCardData = cardData;
+
+            setTimeout(() => {
+                document.getElementById('card-character-name').innerText = cardData.character;
+                document.getElementById('card-avatar').innerText = cardData.avatar || "🔮";
+                document.getElementById('card-description').innerText = cardData.description;
+                document.getElementById('hint-left').innerText = cardData.leftOption.slice(0, 10);
+                document.getElementById('hint-right').innerText = cardData.rightOption.slice(0, 10);
+
+                leftPreview.innerText = `左滑: ${cardData.leftOption}`;
+                rightPreview.innerText = `右滑: ${cardData.rightOption}`;
+
+                activeCard.style.transform = 'scale(1)';
+                activeCard.style.opacity = '1';
+            }, 100);
+        }
+
+        // 天资选择按钮逻辑
+        document.querySelectorAll('.talent-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                audio.playClick();
+                document.querySelectorAll('.talent-btn').forEach(b => b.classList.remove('selected', 'border-emerald-500', 'border-violet-500', 'border-amber-500'));
+                this.classList.add('selected');
+                player.selectedTalent = this.dataset.talent;
+            });
+        });
+
+        // 按钮点击兜底
+        document.getElementById('btn-left').addEventListener('click', () => {
+            if (document.getElementById('ai-loading').style.opacity === '1') return;
+            animateOut('left');
+        });
+        document.getElementById('btn-right').addEventListener('click', () => {
+            if (document.getElementById('ai-loading').style.opacity === '1') return;
+            animateOut('right');
+        });
+
+        // 支持键盘
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('ai-loading').style.opacity === '1') return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                animateOut('left');
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                animateOut('right');
+            }
+        });
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+            audio.playGong();
+            const nameInput = document.getElementById('input-name').value.trim();
+            player.name = nameInput !== "" ? nameInput : "无名仙修";
+            player.years = 0;
+            player.realmIndex = 0;
+
+            stats.roots = 50;
+            stats.reputation = 50;
+            stats.willpower = 50;
+            stats.luck = 50;
+
+            if (player.selectedTalent === 'roots') {
+                stats.roots = 65;
+                stats.willpower = 40;
+            } else if (player.selectedTalent === 'will') {
+                stats.willpower = 65;
+                stats.reputation = 40;
+            } else if (player.selectedTalent === 'luck') {
+                stats.luck = 65;
+                stats.roots = 40;
+            }
+
+            updateStatsUI();
+            document.getElementById('history-log').innerHTML = '<p class="text-[11px] text-stone-500 text-center pt-2">天地初开，道友迈出凡俗第一步...</p>';
+            
+            const setupScreen = document.getElementById('screen-setup');
+            setupScreen.classList.add('opacity-0', 'pointer-events-none');
+
+            loadNextCard();
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            document.getElementById('screen-gameover').classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('screen-setup').classList.remove('opacity-0', 'pointer-events-none');
+        });
+
+        const aiToggle = document.getElementById('ai-toggle');
+        aiToggle.addEventListener('change', function() {
+            player.aiEnabled = this.checked;
+            const brainIcon = document.getElementById('ai-brain-icon');
+            if (player.aiEnabled) {
+                brainIcon.className = "fa-solid fa-brain text-amber-500 animate-pulse";
+                showToast("🔮 天道AI模式已激活：命运从此千变万化，寿元岁数将被AI洞悉！", "amber");
+            } else {
+                brainIcon.className = "fa-solid fa-brain";
+                showToast("📜 已重回凡尘模式：启用本地经典宗门考卷。", "stone");
+            }
+        });
+
+        function showAILoading(show, text = "") {
+            const loader = document.getElementById('ai-loading');
+            const loadingText = document.getElementById('loading-text');
+            if (show) {
+                loadingText.innerText = text;
+                loader.style.opacity = '1';
+                loader.style.pointerEvents = 'auto';
+            } else {
+                loader.style.opacity = '0';
+                loader.style.pointerEvents = 'none';
+            }
+        }
+
+        function showToast(msg, type = "stone") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = {
+                emerald: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-100',
+                amber: 'bg-amber-950/90 border-amber-500/50 text-amber-100',
+                stone: 'bg-stone-900/90 border-stone-800 text-stone-100'
+            }[type] || 'bg-stone-900/90';
+
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs font-serif shadow-xl flex items-center gap-2 animate-bounce ${bgClass} transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid fa-bell text-amber-500"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-90');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * -0.5 - 0.2; 
+                this.color = Math.random() > 0.8 ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.1)'; 
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(60, Math.floor(window.innerWidth / 15));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.onload = function() {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            initCardInteraction();
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+        };
+    </script>
+</body>
+</html>
