@@ -69,20 +69,36 @@
             </div>
         </header>
 
-        <div class="my-2 bg-stone-900/40 border border-stone-800/40 rounded-xl p-3 backdrop-blur-md">
-            <div class="flex justify-between text-xs text-stone-400 mb-1">
-                <span class="flex items-center gap-1">
-                    <i class="fa-solid fa-hourglass-half text-amber-500 animate-pulse"></i> 寿元大限
-                </span>
-                <span id="lifespan-text" class="font-bold text-amber-500 font-xinyi">0 / 100 载</span>
+        <div class="my-2 grid grid-cols-2 gap-2">
+            <!-- 寿元大限 -->
+            <div class="bg-stone-900/40 border border-stone-800/40 rounded-xl p-2.5 backdrop-blur-md flex flex-col justify-between">
+                <div class="flex justify-between text-[10px] text-stone-400 mb-1">
+                    <span class="flex items-center gap-1">
+                        <i class="fa-solid fa-hourglass-half text-amber-500 animate-pulse"></i> 寿元大限
+                    </span>
+                    <span id="lifespan-text" class="font-bold text-amber-500 font-xinyi">0 / 100 载</span>
+                </div>
+                <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-850">
+                    <div id="bar-lifespan" class="bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+                </div>
             </div>
-            <div class="w-full bg-stone-950 h-2.5 rounded-full overflow-hidden border border-stone-850">
-                <div id="bar-lifespan" class="bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+
+            <!-- 修为积累 -->
+            <div class="bg-stone-900/40 border border-stone-800/40 rounded-xl p-2.5 backdrop-blur-md flex flex-col justify-between">
+                <div class="flex justify-between text-[10px] text-stone-400 mb-1">
+                    <span class="flex items-center gap-1">
+                        <i class="fa-solid fa-yin-yang text-emerald-500 animate-spin" style="animation-duration: 4s;"></i> 修为积累
+                    </span>
+                    <span id="cultivation-text" class="font-bold text-emerald-400 font-xinyi">0%</span>
+                </div>
+                <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-850">
+                    <div id="bar-cultivation" class="bg-gradient-to-r from-teal-500 via-emerald-500 to-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
             </div>
         </div>
 
         <section class="grid grid-cols-4 gap-2 my-1 bg-stone-900/20 p-3 rounded-2xl border border-stone-800/40 backdrop-blur-md">
-            <!-- 根骨 (Aptitude) -->
+            <!-- 根骨 (Roots) -->
             <div class="flex flex-col items-center relative group" id="stat-roots-container">
                 <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
                     <span>根骨</span>
@@ -106,7 +122,7 @@
                 <span id="val-reputation" class="text-sm font-bold mt-1 text-sky-400">50</span>
             </div>
 
-            <!-- 道心 (Dao Heart) -->
+            <!-- 道心 (Willpower) -->
             <div class="flex flex-col items-center relative group" id="stat-will-container">
                 <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
                     <span>道心</span>
@@ -214,7 +230,7 @@
         <div class="w-full max-w-sm bg-stone-900/50 border border-stone-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col gap-5">
             <div class="text-center">
                 <h1 class="text-2xl font-black font-xinyi text-amber-500 tracking-wider">涅槃求仙谱</h1>
-                <p class="text-xs text-stone-400 mt-2">凡俗肉身仅享百载寿元，唯有破境方得延命！</p>
+                <p class="text-xs text-stone-400 mt-2">凡俗肉身仅享百载寿元，唯有集满修为、突破天劫方得延命！</p>
             </div>
 
             <!-- 道号输入 -->
@@ -230,21 +246,21 @@
                     <button class="talent-btn p-3 bg-stone-950 border border-emerald-800/40 rounded-xl text-left hover:border-emerald-600 transition-all group flex justify-between items-center" data-talent="roots">
                         <div>
                             <p class="text-xs font-bold text-stone-200">【无上仙灵根】</p>
-                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【根骨】（更易破境）</p>
+                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【根骨】（修行一日千里）</p>
                         </div>
                         <i class="fa-solid fa-circle-check text-emerald-500 opacity-0 group-[.selected]:opacity-100"></i>
                     </button>
                     <button class="talent-btn p-3 bg-stone-950 border border-violet-800/40 rounded-xl text-left hover:border-violet-600 transition-all group flex justify-between items-center selected" data-talent="will">
                         <div>
                             <p class="text-xs font-bold text-stone-200">【凡人道心】</p>
-                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【道心】（守御灵台）</p>
+                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【道心】（能守御识海灵台）</p>
                         </div>
                         <i class="fa-solid fa-circle-check text-emerald-500 opacity-0 group-[.selected]:opacity-100"></i>
                     </button>
                     <button class="talent-btn p-3 bg-stone-950 border border-amber-800/40 rounded-xl text-left hover:border-amber-600 transition-all group flex justify-between items-center" data-talent="luck">
                         <div>
                             <p class="text-xs font-bold text-stone-200">【天道宠儿】</p>
-                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【气运】（仙缘加身）</p>
+                            <p class="text-[10px] text-stone-400 mt-0.5">大幅提升初始【气运】（常能逢凶化吉）</p>
                         </div>
                         <i class="fa-solid fa-circle-check text-emerald-500 opacity-0 group-[.selected]:opacity-100"></i>
                     </button>
@@ -313,6 +329,8 @@
             name: "王小凡",
             years: 0,
             realmIndex: 0,
+            cultivation: 0, // 0 to 100
+            isBottleneck: false,
             selectedTalent: 'will',
             aiEnabled: false,
             get maxLifespan() {
@@ -414,7 +432,7 @@
                 title: "凡尘家书",
                 character: "宗门信使",
                 avatar: "✉️",
-                description: "信使送来你在凡俗家乡的信件，得知双亲重病。但你正处于突破关隘的关键时期，一旦破境能增加百年寿元！",
+                description: "信使送来你在凡俗家乡的信件，得知双亲重病。但你正处于积攒修为破境的关键时刻，极难抉择！",
                 leftOption: "不理红尘，闭关突破",
                 leftEffects: { roots: 10, reputation: -15, willpower: 10, luck: -5 },
                 rightOption: "斩断闭关，回乡尽孝",
@@ -475,33 +493,36 @@
         let activeCardIndex = 0;
         let cardHistory = [];
 
+        function getRequiredStats(index) {
+            if (index === 0) return 25;
+            if (index <= 5) return 25 + index * 10;
+            return 80 + (index - 6) * 5;
+        }
+
         async function fetchAICard() {
             showAILoading(true, "命运轮转，天道感应中...");
             const apiKey = ""; 
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
             const systemPrompt = `你是一个仙侠修仙文字游戏的"天道演绎系统"（Master Game Director）。
-你需要扮演天道，根据玩家当前的角色数据、修行境界和历史状态，生成一张带有左滑/右滑选项的宿命抉择卡。
+你需要扮演天道，根据玩家当前的角色数据、修行境界和历史状态，生成一张带有左滑/右滑选项的命途抉择卡。
 你需要返回严格的JSON格式数据，不能包含 markdown 代码块包裹，也不要说多余的话。
 
 【约束规则】：
-1. 属性变更值（effects）必须严格属于以下集合之一：{-15, -10, -5, 0, 5, 10, 15}。代表大、中、小三个档位。绝对不要生成除这七个数字以外的任何数值！
+1. 属性变更值（effects）必须严格属于以下集合之一：{-15, -10, -5, 0, 5, 10, 15}。
 2. 角色姓名：${player.name}。当前境界：${realms[player.realmIndex]}。
 3. 当前状态属性值：根骨: ${stats.roots}, 声望: ${stats.reputation}, 道心: ${stats.willpower}, 气运: ${stats.luck}。
-4. 当前生存年龄: ${player.years} 载，本境界最大寿元: ${player.maxLifespan} 载。
-   * 特别注意：如果玩家岁数逼近寿元上限，请在剧情描述中给予“气血衰败”、“大限将至”相关的紧迫感提示，并允许提供能显著“增骨强筋以破境延命”或付出极大代价打破枷锁的选择。
-5. 属性吉祸护航规则：
-   * 【江湖救急】：当声望在 [60, 99] 之间时，其他任意一项属性（根骨、道心、气运）归0会有50%几率（声望大于等于80时为60%）触发“豪杰相助”或“故交救援”从而恢复到20点。
-   * 【天命之子】：当气运在 [60, 99] 之间时，其他任意一项属性（根骨、声望、道心）升至100（触及物极必反致死）时，会有50%几率（气运大于等于80时为60%）触发“天命消灾”将膨胀属性压制并安全排泄回80点。
-   请在你的剧情描述中，对于声望高、气运高者公信力显现或逢凶化吉，加入适当的史诗级宿命感暗示。
-6. 事件描述应该极其符合东方古典玄幻仙侠小说风格，字数控制在120字内。
-7. 必须返回符合如下JSON Schema格式的数据：
+4. 当前修为进度: ${player.cultivation}%, 生存年龄: ${player.years} 载，本境界最大寿元: ${player.maxLifespan} 载。
+5. 当修为在90%以上，且属性接近门槛（门槛：根骨和道心达到 ${getRequiredStats(player.realmIndex)}）时，在剧情描述中暗示天劫将至的狂雷压迫感。
+6. 高境界（Index > 3）的选项负面扣减在游戏机制层面将被成倍放大，因此剧情应描绘极其残酷的法则侵蚀。
+7. 事件描述符合古典东方玄幻风格，不超过120字。
+8. 必须返回符合如下JSON Schema格式的数据：
 {
   "title": "事件简短主题 (4字)",
   "character": "出场角色/危机来源 (例如：掌门真人/劫掠魔修)",
   "avatar": "对应单一Emoji符号",
   "description": "事件具体发生场景详细描述（融入寿元、年龄、当前仙门境况）",
-  "leftOption": "向左滑选择的决定(如拒绝或某选择)",
+  "leftOption": "向左滑选择的决定",
   "leftEffects": { "roots": 根骨变动值, "reputation": 声望变动值, "willpower": 道心变动值, "luck": 气运变动值 },
   "rightOption": "向右滑选择的决定",
   "rightEffects": { "roots": 根骨变动值, "reputation": 声望变动值, "willpower": 道心变动值, "luck": 气运变动值 }
@@ -647,10 +668,23 @@
         function highlightAttributesPreview(dir) {
             if (!currentCardData) return;
             const effects = dir === 'left' ? currentCardData.leftEffects : currentCardData.rightEffects;
-            updateDot('roots', effects.roots);
-            updateDot('reputation', effects.reputation);
-            updateDot('willpower', effects.willpower);
-            updateDot('luck', effects.luck);
+            
+            // 天劫选项没有常规属性加减预览
+            if (effects.isTribulationChoice) {
+                clearAttributesHighlight();
+                return;
+            }
+
+            const multiplier = 1 + player.realmIndex * 0.15;
+            const computeVal = (val) => {
+                if (!val) return 0;
+                return val < 0 ? Math.round(val * multiplier) : val;
+            };
+
+            updateDot('roots', computeVal(effects.roots));
+            updateDot('reputation', computeVal(effects.reputation));
+            updateDot('willpower', computeVal(effects.willpower));
+            updateDot('luck', computeVal(effects.luck));
         }
 
         function updateDot(id, val) {
@@ -660,15 +694,14 @@
             if (val && val !== 0) {
                 dot.className = "fa-solid fa-circle transition-all duration-300";
                 
-                // 仅限大(15)、中(10)、小(5)三档缩放，保持精简不遮挡属性
                 let scale = 1.0;
                 const absVal = Math.abs(val);
                 if (absVal <= 5) {
-                    scale = 1.0; // 小
-                } else if (absVal <= 10) {
-                    scale = 1.35; // 中
+                    scale = 1.0; 
+                } else if (absVal <= 11) {
+                    scale = 1.35; 
                 } else {
-                    scale = 1.7; // 大 (控制在1.7倍，绝不遮挡)
+                    scale = 1.7; 
                 }
                 
                 dot.style.transform = `scale(${scale})`;
@@ -704,30 +737,128 @@
             const effects = dir === 'left' ? currentCardData.leftEffects : currentCardData.rightEffects;
             const optText = dir === 'left' ? currentCardData.leftOption : currentCardData.rightOption;
 
+            // 拦截天劫渡劫判定
+            if (effects.isTribulationChoice) {
+                handleTribulationChoice(effects.action);
+                return;
+            }
+
             cardHistory.push(currentCardData.title + ":" + optText);
 
-            // 属性变化相加
-            stats.roots = Math.max(0, Math.min(100, stats.roots + (effects.roots || 0)));
-            stats.reputation = Math.max(0, Math.min(100, stats.reputation + (effects.reputation || 0)));
-            stats.willpower = Math.max(0, Math.min(100, stats.willpower + (effects.willpower || 0)));
-            stats.luck = Math.max(0, Math.min(100, stats.luck + (effects.luck || 0)));
+            // 动态高境界反噬乘数 (方案四)
+            const multiplier = 1 + player.realmIndex * 0.15;
+            
+            const rootsChange = (effects.roots || 0);
+            const reputationChange = (effects.reputation || 0);
+            const willpowerChange = (effects.willpower || 0);
+            const luckChange = (effects.luck || 0);
 
-            logActionHistory(currentCardData.title, optText, effects);
+            // 负属性相乘，正属性保持
+            const finalRoots = rootsChange < 0 ? Math.round(rootsChange * multiplier) : rootsChange;
+            const finalRep = reputationChange < 0 ? Math.round(reputationChange * multiplier) : reputationChange;
+            const finalWill = willpowerChange < 0 ? Math.round(willpowerChange * multiplier) : willpowerChange;
+            const finalLuck = luckChange < 0 ? Math.round(luckChange * multiplier) : luckChange;
+
+            stats.roots = Math.max(0, Math.min(100, stats.roots + finalRoots));
+            stats.reputation = Math.max(0, Math.min(100, stats.reputation + finalRep));
+            stats.willpower = Math.max(0, Math.min(100, stats.willpower + finalWill));
+            stats.luck = Math.max(0, Math.min(100, stats.luck + finalLuck));
+
+            // 积攒修为（正向增长等比例转化为修为 - 方案二）
+            let gainSum = 0;
+            if (rootsChange > 0) gainSum += rootsChange;
+            if (willpowerChange > 0) gainSum += willpowerChange;
+            if (luckChange > 0) gainSum += luckChange;
+            
+            if (gainSum > 0 && !player.isBottleneck) {
+                player.cultivation = Math.min(100, player.cultivation + gainSum);
+            }
+
+            logActionHistory(currentCardData.title, optText, {
+                roots: finalRoots,
+                reputation: finalRep,
+                willpower: finalWill,
+                luck: finalLuck
+            });
 
             // 生存年岁加 1~5 载
             player.years += Math.floor(Math.random() * 5) + 1;
 
-            // 属性同步UI
+            // 同步UI与天劫检测
             updateStatsUI();
+            checkBottleneck();
 
-            // 验证是否破境（优先于结算判断，若破境可提升寿元上限，从而免于寿元暴毙）
-            checkRealmUpgrade();
-
-            // 验证是否陨落或飞升 (包含江湖救急和天命救命逻辑)
             if (checkGameOverConditions()) {
                 return; 
             }
 
+            loadNextCard();
+        }
+
+        function checkBottleneck() {
+            if (player.isBottleneck) return;
+            
+            const req = getRequiredStats(player.realmIndex);
+            if (player.cultivation >= 100 && stats.roots >= req && stats.willpower >= req) {
+                player.isBottleneck = true;
+                showToast("⚡ 灵气激荡，瓶颈已至！天劫雷云正在汇聚，请道友迎接洗礼！", "amber");
+                logSpecialEvent("天劫锁定", `你体内积聚的法力溢满，且【根骨】和【道心】达到瓶颈要求（最低门槛为 ${req}），雷劫即刻落下！`);
+            }
+        }
+
+        function handleTribulationChoice(action) {
+            if (action === 'cross') {
+                // 逆天冲关成功率公式
+                const successChance = Math.min(0.95, (stats.roots * 0.4 + stats.luck * 0.5) / 100);
+                
+                if (Math.random() < successChance) {
+                    // 渡劫成功！
+                    player.realmIndex++;
+                    player.cultivation = 0;
+                    player.isBottleneck = false;
+                    audio.playGong();
+                    const nextL = (player.realmIndex + 1) * 100;
+                    
+                    showToast(`🎉 渡劫大胜！晋升至【${realms[player.realmIndex]}】！寿元大限增至 ${nextL} 载！`, "emerald");
+                    logSpecialEvent("渡劫破境", `九霄雷罚淬洗仙骨，你逆天突围成功，破境至【${realms[player.realmIndex]}】，大限增至 ${nextL} 载！`);
+                    
+                    if (player.realmIndex === realms.length - 1) {
+                        setTimeout(() => {
+                            checkGameOverConditions();
+                        }, 1000);
+                        return;
+                    }
+                } else {
+                    // 渡劫失败！本源重创
+                    audio.playThunder();
+                    player.cultivation = 30; // 跌落回30%修为
+                    player.isBottleneck = false;
+                    
+                    const agePenalty = 5 + player.realmIndex * 3;
+                    const statPenalty = 10 + player.realmIndex * 5; // 境界越高跌得越多
+                    
+                    player.years += agePenalty;
+                    stats.roots = Math.max(0, stats.roots - statPenalty);
+                    stats.reputation = Math.max(0, stats.reputation - statPenalty);
+                    stats.willpower = Math.max(0, stats.willpower - statPenalty);
+                    stats.luck = Math.max(0, stats.luck - statPenalty);
+                    
+                    showToast(`⚡ 渡劫失败！天劫撕裂神魂，寿元大老 ${agePenalty} 载，根骨百脉受天罚溃败！`, "stone");
+                    logSpecialEvent("渡劫折翼", `冲关失败！雷霆将其根骨轰碎，身躯老化 ${agePenalty} 载，全属性本源暴跌 ${statPenalty} 点！`);
+                }
+            } else if (action === 'retreat') {
+                // 暂避锋芒
+                player.cultivation = 80; // 退回80%
+                player.isBottleneck = false;
+                stats.willpower = Math.min(100, stats.willpower + 10);
+                stats.luck = Math.min(100, stats.luck + 10);
+                
+                showToast("🛡️ 封印灵台：避世退修成功，气运和道心得到洗练。", "stone");
+                logSpecialEvent("暂避锋芒", "你在生死玄关前暂避锋芒，退还八成修为。虽未破境，但心志得到打磨，【道心】+10，【气运】+10。");
+            }
+
+            updateStatsUI();
+            if (checkGameOverConditions()) return;
             loadNextCard();
         }
 
@@ -749,6 +880,18 @@
                 barLifespan.className = "bg-gradient-to-r from-red-500 via-amber-600 to-amber-500 h-full transition-all duration-300";
             } else {
                 barLifespan.className = "bg-gradient-to-r from-red-500 via-amber-500 to-emerald-500 h-full transition-all duration-300";
+            }
+
+            // 修为进度条
+            document.getElementById('cultivation-text').innerText = `${player.cultivation}%`;
+            const barCultivation = document.getElementById('bar-cultivation');
+            barCultivation.style.width = `${player.cultivation}%`;
+            
+            if (player.isBottleneck) {
+                barCultivation.className = "bg-gradient-to-r from-teal-500 via-amber-400 to-red-500 h-full transition-all duration-300 animate-pulse";
+                document.getElementById('cultivation-text').innerHTML = `<span class="text-amber-400 animate-pulse">瓶颈!</span>`;
+            } else {
+                barCultivation.className = "bg-gradient-to-r from-teal-500 via-emerald-500 to-amber-500 h-full transition-all duration-300";
             }
 
             updateBar('roots', stats.roots);
@@ -802,25 +945,6 @@
             historyLog.prepend(item);
         }
 
-        function checkRealmUpgrade() {
-            // 晋升公式：(当前索引 + 1) * 10
-            const reqBase = (player.realmIndex + 1) * 10;
-            // 境界跃迁，且最高不超过最后飞升境
-            if (stats.roots >= reqBase && stats.willpower >= reqBase && player.realmIndex < realms.length - 1) {
-                player.realmIndex++;
-                audio.playGong();
-                const nextL = (player.realmIndex + 1) * 100;
-                showToast(`🎉 破境！晋升至【${realms[player.realmIndex]}】！寿元大限增至 ${nextL} 载！`, "emerald");
-                
-                // 如果刚好达到终极境界【飞升神界】(Index 9)
-                if (player.realmIndex === realms.length - 1) {
-                    setTimeout(() => {
-                        checkGameOverConditions();
-                    }, 1000);
-                }
-            }
-        }
-
         function checkGameOverConditions() {
             const maxL = player.maxLifespan;
 
@@ -832,11 +956,11 @@
 
             // 2. 寿元已尽 (达到最大上限未能破境)
             if (player.years >= maxL) {
-                triggerEndGame("寿元已尽", `你终究未能在大限（${maxL}载）来临前勘破下一重天的机缘。大限将至，白发垂暮，你在一声释怀的长叹中合上双眼，化作仙陵土丘。`, "⏳");
+                triggerEndGame("寿元已尽", `你终究未能在大限（${maxL}载）来临前冲破天劫、跃迁生命层次。大限已至，血气衰退，你在大雪覆顶的洞府里合上双眼。`, "⏳");
                 return true;
             }
 
-            // --- 新增：【江湖救急】（声望 >= 60 且 < 100，其他属性归零救急） ---
+            // --- 【江湖救急】（声望免死） ---
             const zeroAttributes = [];
             if (stats.roots <= 0) zeroAttributes.push('roots');
             if (stats.willpower <= 0) zeroAttributes.push('willpower');
@@ -849,14 +973,14 @@
                         stats[attr] = 20; // 挽救至安全水位
                         const attrChinese = { roots: '根骨', willpower: '道心', luck: '气运' }[attr];
                         showToast(`🤝【江湖救急】你声望显赫（${stats.reputation}），正邪高手感念昔日恩义，强行将你的【${attrChinese}】从寂灭边缘拉回！`, "emerald");
-                        logSpecialEvent(`江湖救急`, `声望动乾坤！八方道友联手施救，护住你的【${attrChinese}】（重置为20）免于寂灭之灾。`);
+                        logSpecialEvent(`江湖救急`, `声望惊天地！八方修仙挚友联手渡气，护住你的【${attrChinese}】（重置为20点）免于暴毙。`);
                     });
                     updateStatsUI();
-                    return false; // 终止死亡，继续游戏
+                    return false; 
                 }
             }
 
-            // --- 新增：【天命之子】（气运 >= 60 且 < 100，其他属性爆满100消灾） ---
+            // --- 【天命之子】（气运消灾） ---
             const maxAttributes = [];
             if (stats.roots >= 100) maxAttributes.push('roots');
             if (stats.reputation >= 100) maxAttributes.push('reputation');
@@ -866,13 +990,13 @@
                 const prob = stats.luck >= 80 ? 0.6 : 0.5;
                 if (Math.random() < prob) {
                     maxAttributes.forEach(attr => {
-                        stats[attr] = 80; // 强行压制并宣泄狂暴力量至安全水位
+                        stats[attr] = 80; // 宣泄回安全水位
                         const attrChinese = { roots: '根骨', reputation: '声望', willpower: '道心' }[attr];
-                        showToast(`🌟【天命之子】你气运熏天（${stats.luck}），天意垂青，大道生光，强行帮你压制和宣泄了多余的【${attrChinese}】！`, "amber");
-                        logSpecialEvent(`天命之子`, `天意避死劫！冥冥中宇宙法则反哺，宣泄了你狂暴的【${attrChinese}】（强行压制回80），保住仙躯。`);
+                        showToast(`🌟【天命之子】你气运熏天（${stats.luck}），大道生光，强行帮你压制和宣泄了多余膨胀的【${attrChinese}】！`, "amber");
+                        logSpecialEvent(`天命之子`, `天意避极死！冥冥中宇宙法则反哺，泄洪了你过度膨胀的【${attrChinese}】（压制回80点），保全了道基。`);
                     });
                     updateStatsUI();
-                    return false; // 终止死亡，继续游戏
+                    return false; 
                 }
             }
 
@@ -913,7 +1037,7 @@
                 icon = "☯️";
             } else if (stats.luck >= 100) {
                 endTitle = "天妒大劫";
-                endReason = "你的【气运】过于逆天，夺尽天地造化，招致诸天妒忌。最恐怖的‘混沌灭世神雷’提前跨界降临，任你万般神通，亦在极乐鸿运中化为虚无。";
+                endReason = "你的【气运】过于逆天，夺尽天地造化，招致诸天阻碍。最恐怖的‘混沌灭世神雷’提前跨界降临，任你万般神妙，亦在红尘中化为尘土。";
                 icon = "☄️";
             }
 
@@ -948,7 +1072,26 @@
             activeCard.style.opacity = '0';
 
             let cardData;
-            if (player.aiEnabled) {
+
+            if (player.isBottleneck) {
+                // 如果处于瓶颈，生成特殊的突破卡牌（天劫卡）
+                const req = getRequiredStats(player.realmIndex);
+                const successChance = Math.min(0.95, (stats.roots * 0.4 + stats.luck * 0.5) / 100);
+                const successPct = Math.round(successChance * 100);
+                const failPenalty = 10 + player.realmIndex * 5;
+                const failAge = 5 + player.realmIndex * 3;
+
+                cardData = {
+                    title: "天劫雷罚",
+                    character: "九九天劫",
+                    avatar: "⚡",
+                    description: `劫云滚滚，紫电如龙！你在【${realms[player.realmIndex]}】已达圆满，大劫降临！当前劫后涅槃概率：${successPct}%（受根骨与气运共振影响）。若渡劫失败，将损耗 ${failAge} 载寿元，本源受创（各属性崩跌 ${failPenalty} 点）！`,
+                    leftOption: "叩问大道：逆天劫",
+                    leftEffects: { isTribulationChoice: true, action: "cross" },
+                    rightOption: "避其锋芒：稳神魂",
+                    rightEffects: { isTribulationChoice: true, action: "retreat" }
+                };
+            } else if (player.aiEnabled) {
                 cardData = await fetchAICard();
             } else {
                 cardData = getFallbackLocalCard();
@@ -966,12 +1109,18 @@
                 leftPreview.innerText = `左滑: ${cardData.leftOption}`;
                 rightPreview.innerText = `右滑: ${cardData.rightOption}`;
 
+                // 若是天劫，渲染震撼的暗红背景
+                if (player.isBottleneck) {
+                    activeCard.className = "w-full h-full bg-gradient-to-b from-red-950 to-stone-950 border border-red-800/80 rounded-3xl p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing card-shadow select-none relative overflow-hidden transition-all duration-200";
+                } else {
+                    activeCard.className = "w-full h-full bg-gradient-to-b from-stone-900 to-stone-950 border border-stone-800/80 rounded-3xl p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing card-shadow select-none relative overflow-hidden transition-all duration-200";
+                }
+
                 activeCard.style.transform = 'scale(1)';
                 activeCard.style.opacity = '1';
             }, 100);
         }
 
-        // 天资选择按钮逻辑
         document.querySelectorAll('.talent-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 audio.playClick();
@@ -1007,7 +1156,10 @@
             player.name = nameInput !== "" ? nameInput : "无名仙修";
             player.years = 0;
             player.realmIndex = 0;
+            player.cultivation = 0;
+            player.isBottleneck = false;
 
+            // 属性初盘平衡，短板限制在 40 左右，优势至多 65 避免越级暴毙
             stats.roots = 50;
             stats.reputation = 50;
             stats.willpower = 50;
@@ -1044,10 +1196,10 @@
             const brainIcon = document.getElementById('ai-brain-icon');
             if (player.aiEnabled) {
                 brainIcon.className = "fa-solid fa-brain text-amber-500 animate-pulse";
-                showToast("🔮 天道AI模式已激活：命运从此千变万化，寿元岁数将被AI洞悉！", "amber");
+                showToast("🔮 天道AI模式已激活：命途将融入星宿变化，寿元及修为将由天数演变！", "amber");
             } else {
                 brainIcon.className = "fa-solid fa-brain";
-                showToast("📜 已重回凡尘模式：启用本地经典宗门考卷。", "stone");
+                showToast("📜 已重回凡尘模式：启用本地经典天道考验卡。", "stone");
             }
         });
 
