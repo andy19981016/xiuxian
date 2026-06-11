@@ -48,7 +48,7 @@
                 <span class="text-xs text-stone-400 font-semibold uppercase tracking-widest flex items-center gap-1">
                     <i class="fa-solid fa-scroll text-emerald-500"></i> 修仙年岁
                 </span>
-                <span class="text-xl font-bold font-xinyi text-amber-500" id="player-years">载入中...</span>
+                <span class="text-xl font-bold font-xinyi text-amber-500" id="player-years">20 载</span>
             </div>
             
             <div class="text-center">
@@ -70,16 +70,16 @@
         </header>
 
         <div class="my-2 grid grid-cols-2 gap-2">
-            <!-- 寿元大限 -->
+            <!-- 骨龄/寿元大限 -->
             <div class="bg-stone-900/40 border border-stone-800/40 rounded-xl p-2.5 backdrop-blur-md flex flex-col justify-between">
                 <div class="flex justify-between text-[10px] text-stone-400 mb-1">
                     <span class="flex items-center gap-1">
-                        <i class="fa-solid fa-hourglass-half text-amber-500 animate-pulse"></i> 寿元大限
+                        <i class="fa-solid fa-hourglass-half text-red-500 animate-pulse"></i> 骨龄流逝
                     </span>
-                    <span id="lifespan-text" class="font-bold text-amber-500 font-xinyi">0 / 100 载</span>
+                    <span id="lifespan-text" class="font-bold text-red-400 font-xinyi">20 / 100 载</span>
                 </div>
                 <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-850">
-                    <div id="bar-lifespan" class="bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+                    <div id="bar-lifespan" class="bg-gradient-to-r from-emerald-500 via-amber-500 to-red-600 h-full transition-all duration-300" style="width: 20%"></div>
                 </div>
             </div>
 
@@ -87,7 +87,7 @@
             <div class="bg-stone-900/40 border border-stone-800/40 rounded-xl p-2.5 backdrop-blur-md flex flex-col justify-between">
                 <div class="flex justify-between text-[10px] text-stone-400 mb-1">
                     <span class="flex items-center gap-1">
-                        <i class="fa-solid fa-yin-yang text-emerald-500 animate-spin" style="animation-duration: 4s;"></i> 修为积累
+                        <i class="fa-solid fa-yin-yang text-emerald-400 animate-spin" style="animation-duration: 4s;"></i> 修为积累
                     </span>
                     <span id="cultivation-text" class="font-bold text-emerald-400 font-xinyi">0%</span>
                 </div>
@@ -102,7 +102,7 @@
             <div class="flex flex-col items-center relative group" id="stat-roots-container">
                 <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
                     <span>根骨</span>
-                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-roots"></i>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent transition-transform duration-300" id="dot-roots"></i>
                 </div>
                 <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
                     <div id="bar-roots" class="bg-gradient-to-r from-emerald-600 to-teal-400 h-full transition-all duration-300" style="width: 50%"></div>
@@ -114,7 +114,7 @@
             <div class="flex flex-col items-center relative group" id="stat-rep-container">
                 <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
                     <span>声望</span>
-                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-reputation"></i>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent transition-transform duration-300" id="dot-reputation"></i>
                 </div>
                 <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
                     <div id="bar-reputation" class="bg-gradient-to-r from-sky-600 to-indigo-400 h-full transition-all duration-300" style="width: 50%"></div>
@@ -126,7 +126,7 @@
             <div class="flex flex-col items-center relative group" id="stat-will-container">
                 <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
                     <span>道心</span>
-                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-willpower"></i>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent transition-transform duration-300" id="dot-willpower"></i>
                 </div>
                 <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
                     <div id="bar-willpower" class="bg-gradient-to-r from-violet-600 to-fuchsia-400 h-full transition-all duration-300" style="width: 50%"></div>
@@ -138,7 +138,7 @@
             <div class="flex flex-col items-center relative group" id="stat-luck-container">
                 <div class="flex items-center justify-between w-full text-[10px] text-stone-400 px-1 mb-1">
                     <span>气运</span>
-                    <i class="fa-solid fa-circle text-[4px] text-transparent" id="dot-luck"></i>
+                    <i class="fa-solid fa-circle text-[4px] text-transparent transition-transform duration-300" id="dot-luck"></i>
                 </div>
                 <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden border border-stone-800">
                     <div id="bar-luck" class="bg-gradient-to-r from-amber-600 to-yellow-400 h-full transition-all duration-300" style="width: 50%"></div>
@@ -230,7 +230,7 @@
         <div class="w-full max-w-sm bg-stone-900/50 border border-stone-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col gap-5">
             <div class="text-center">
                 <h1 class="text-2xl font-black font-xinyi text-amber-500 tracking-wider">涅槃求仙谱</h1>
-                <p class="text-xs text-stone-400 mt-2">凡俗肉身仅享百载寿元，唯有集满修为、突破天劫方得延命！</p>
+                <p class="text-xs text-stone-400 mt-2">凡俗肉身起步，每历一世凡躯飞老。必须赶在寿元大限到来前，聚齐修为、打破瓶颈并渡雷劫，方得延寿百年！</p>
             </div>
 
             <!-- 道号输入 -->
@@ -327,14 +327,14 @@
 
         const player = {
             name: "王小凡",
-            years: 0,
+            years: 20,       // 初始骨龄为 20 岁
             realmIndex: 0,
-            cultivation: 0, // 0 to 100
+            cultivation: 0,  // 0 to 100
             isBottleneck: false,
             selectedTalent: 'will',
             aiEnabled: false,
             get maxLifespan() {
-                // 每提升一个境界增加100年寿命上限
+                // 每提升一个境界增加100年寿命大限
                 return (this.realmIndex + 1) * 100;
             }
         };
@@ -407,6 +407,7 @@
             }
         };
 
+        // 规范化属性变动：加减属性全部严格约束在 ±5, ±10, ±15 档位中
         const localCardsDeck = [
             {
                 title: "神秘古卷",
@@ -509,10 +510,10 @@
 你需要返回严格的JSON格式数据，不能包含 markdown 代码块包裹，也不要说多余的话。
 
 【约束规则】：
-1. 属性变更值（effects）必须严格属于以下集合之一：{-15, -10, -5, 0, 5, 10, 15}。
+1. 属性变更值（effects）必须严格限制在 {-15, -10, -5, 0, 5, 10, 15} 的三个具体档位中。
 2. 角色姓名：${player.name}。当前境界：${realms[player.realmIndex]}。
 3. 当前状态属性值：根骨: ${stats.roots}, 声望: ${stats.reputation}, 道心: ${stats.willpower}, 气运: ${stats.luck}。
-4. 当前修为进度: ${player.cultivation}%, 生存年龄: ${player.years} 载，本境界最大寿元: ${player.maxLifespan} 载。
+4. 当前修为进度: ${player.cultivation}%, 生存骨龄: ${player.years} 载，本境界最大大限: ${player.maxLifespan} 载。
 5. 当修为在90%以上，且属性接近门槛（门槛：根骨和道心达到 ${getRequiredStats(player.realmIndex)}）时，在剧情描述中暗示天劫将至的狂雷压迫感。
 6. 高境界（Index > 3）的选项负面扣减在游戏机制层面将被成倍放大，因此剧情应描绘极其残酷的法则侵蚀。
 7. 事件描述符合古典东方玄幻风格，不超过120字。
@@ -521,7 +522,7 @@
   "title": "事件简短主题 (4字)",
   "character": "出场角色/危机来源 (例如：掌门真人/劫掠魔修)",
   "avatar": "对应单一Emoji符号",
-  "description": "事件具体发生场景详细描述（融入寿元、年龄、当前仙门境况）",
+  "description": "事件具体发生场景详细描述（融入寿元大限、骨龄、当前仙门境况）",
   "leftOption": "向左滑选择的决定",
   "leftEffects": { "roots": 根骨变动值, "reputation": 声望变动值, "willpower": 道心变动值, "luck": 气运变动值 },
   "rightOption": "向右滑选择的决定",
@@ -530,7 +531,7 @@
 
             const payload = {
                 contents: [{
-                    parts: [{ text: `请天道演绎下一段劫难：玩家目前在修仙界生存了 ${player.years} 载，大限为 ${player.maxLifespan} 载。玩家的选择历史有：${cardHistory.slice(-3).join(" -> ")}。请给予一个扣人心弦的宿命抉择卡。` }]
+                    parts: [{ text: `请天道演绎下一段劫难：玩家目前在修仙界骨龄为 ${player.years} 载，最大大限为 ${player.maxLifespan} 载。玩家的选择历史有：${cardHistory.slice(-3).join(" -> ")}。请给予一个扣人心弦的宿命抉择卡。` }]
                 }],
                 systemInstruction: {
                     parts: [{ text: systemPrompt }]
@@ -669,7 +670,7 @@
             if (!currentCardData) return;
             const effects = dir === 'left' ? currentCardData.leftEffects : currentCardData.rightEffects;
             
-            // 天劫选项没有常规属性加减预览
+            // 天劫卡选项没有常规属性加减预览
             if (effects.isTribulationChoice) {
                 clearAttributesHighlight();
                 return;
@@ -687,6 +688,7 @@
             updateDot('luck', computeVal(effects.luck));
         }
 
+        // 大中小星点交互：±5小点(1.0x)，±10中点(1.35x)，±15大点(1.7x)
         function updateDot(id, val) {
             const dot = document.getElementById(`dot-${id}`);
             if (!dot) return;
@@ -737,7 +739,7 @@
             const effects = dir === 'left' ? currentCardData.leftEffects : currentCardData.rightEffects;
             const optText = dir === 'left' ? currentCardData.leftOption : currentCardData.rightOption;
 
-            // 拦截天劫渡劫判定
+            // 拦截雷劫破境抉择
             if (effects.isTribulationChoice) {
                 handleTribulationChoice(effects.action);
                 return;
@@ -745,7 +747,7 @@
 
             cardHistory.push(currentCardData.title + ":" + optText);
 
-            // 动态高境界反噬乘数 (方案四)
+            // 动态高境界反噬乘数 (高处不胜寒)
             const multiplier = 1 + player.realmIndex * 0.15;
             
             const rootsChange = (effects.roots || 0);
@@ -753,7 +755,7 @@
             const willpowerChange = (effects.willpower || 0);
             const luckChange = (effects.luck || 0);
 
-            // 负属性相乘，正属性保持
+            // 负属性惩罚相乘放大，正向机缘保持原样
             const finalRoots = rootsChange < 0 ? Math.round(rootsChange * multiplier) : rootsChange;
             const finalRep = reputationChange < 0 ? Math.round(reputationChange * multiplier) : reputationChange;
             const finalWill = willpowerChange < 0 ? Math.round(willpowerChange * multiplier) : willpowerChange;
@@ -764,15 +766,15 @@
             stats.willpower = Math.max(0, Math.min(100, stats.willpower + finalWill));
             stats.luck = Math.max(0, Math.min(100, stats.luck + finalLuck));
 
-            // 积攒修为（正向增长等比例转化为修为 - 方案二）
-            let gainSum = 0;
-            if (rootsChange > 0) gainSum += rootsChange;
-            if (willpowerChange > 0) gainSum += willpowerChange;
-            if (luckChange > 0) gainSum += luckChange;
-            
-            if (gainSum > 0 && !player.isBottleneck) {
-                player.cultivation = Math.min(100, player.cultivation + gainSum);
+            // 修为平稳提升机制（每次日常划卡，稳健积攒 5, 10 或 15 经验，平稳长线破关）
+            if (!player.isBottleneck) {
+                const cultivationGain = [5, 10, 15][Math.floor(Math.random() * 3)];
+                player.cultivation = Math.min(100, player.cultivation + cultivationGain);
             }
+
+            // 骨龄流逝成长机制（每做一次红尘抉择，流逝3-8载春秋，紧迫感拉满）
+            const ageGain = Math.floor(Math.random() * 6) + 3; // 3 to 8
+            player.years += ageGain;
 
             logActionHistory(currentCardData.title, optText, {
                 roots: finalRoots,
@@ -781,10 +783,7 @@
                 luck: finalLuck
             });
 
-            // 生存年岁加 1~5 载
-            player.years += Math.floor(Math.random() * 5) + 1;
-
-            // 同步UI与天劫检测
+            // 同步UI与死劫、瓶颈大劫检测
             updateStatsUI();
             checkBottleneck();
 
@@ -837,7 +836,7 @@
                     const agePenalty = 5 + player.realmIndex * 3;
                     const statPenalty = 10 + player.realmIndex * 5; // 境界越高跌得越多
                     
-                    player.years += agePenalty;
+                    player.years += agePenalty; // 损耗寿元
                     stats.roots = Math.max(0, stats.roots - statPenalty);
                     stats.reputation = Math.max(0, stats.reputation - statPenalty);
                     stats.willpower = Math.max(0, stats.willpower - statPenalty);
@@ -868,18 +867,17 @@
             document.getElementById('player-realm').innerText = realms[player.realmIndex];
             document.getElementById('lifespan-text').innerText = `${player.years} / ${maxL} 载`;
 
-            // 寿元进度条（绿色->红色）
-            const remainingLifespan = Math.max(0, maxL - player.years);
-            const lifespanPct = Math.max(0, Math.min(100, (remainingLifespan / maxL) * 100));
+            // 寿元年龄进度条从左往右累计：骨龄变大（绿色->红色）
+            const agePct = Math.max(0, Math.min(100, (player.years / maxL) * 100));
             const barLifespan = document.getElementById('bar-lifespan');
-            barLifespan.style.width = `${lifespanPct}%`;
+            barLifespan.style.width = `${agePct}%`;
 
-            if (lifespanPct <= 20) {
-                barLifespan.className = "bg-gradient-to-r from-red-600 to-red-500 h-full transition-all duration-300 animate-pulse";
-            } else if (lifespanPct <= 50) {
-                barLifespan.className = "bg-gradient-to-r from-red-500 via-amber-600 to-amber-500 h-full transition-all duration-300";
+            if (agePct >= 80) {
+                barLifespan.className = "bg-gradient-to-r from-emerald-500 via-amber-500 to-red-600 h-full transition-all duration-300 animate-pulse";
+            } else if (agePct >= 50) {
+                barLifespan.className = "bg-gradient-to-r from-emerald-500 via-amber-500 to-red-500 h-full transition-all duration-300";
             } else {
-                barLifespan.className = "bg-gradient-to-r from-red-500 via-amber-500 to-emerald-500 h-full transition-all duration-300";
+                barLifespan.className = "bg-gradient-to-r from-emerald-500 to-amber-500 h-full transition-all duration-300";
             }
 
             // 修为进度条
@@ -954,9 +952,9 @@
                 return true;
             }
 
-            // 2. 寿元已尽 (达到最大上限未能破境)
+            // 2. 寿元已尽 (年龄超过当前大限)
             if (player.years >= maxL) {
-                triggerEndGame("寿元已尽", `你终究未能在大限（${maxL}载）来临前冲破天劫、跃迁生命层次。大限已至，血气衰退，你在大雪覆顶的洞府里合上双眼。`, "⏳");
+                triggerEndGame("寿元已尽", `你在本境界的大限已至（${maxL}载）。骨龄枯竭，血气枯萎。你在大雪覆顶的洞府里无奈合上双眼，化为尘埃。`, "⏳");
                 return true;
             }
 
@@ -1154,7 +1152,7 @@
             audio.playGong();
             const nameInput = document.getElementById('input-name').value.trim();
             player.name = nameInput !== "" ? nameInput : "无名仙修";
-            player.years = 0;
+            player.years = 20; // 骨龄默认为 20 岁
             player.realmIndex = 0;
             player.cultivation = 0;
             player.isBottleneck = false;
@@ -1196,7 +1194,7 @@
             const brainIcon = document.getElementById('ai-brain-icon');
             if (player.aiEnabled) {
                 brainIcon.className = "fa-solid fa-brain text-amber-500 animate-pulse";
-                showToast("🔮 天道AI模式已激活：命途将融入星宿变化，寿元及修为将由天数演变！", "amber");
+                showToast("🔮 天道AI模式已激活：命途将融入星宿变化，骨龄流逝将由天数演变！", "amber");
             } else {
                 brainIcon.className = "fa-solid fa-brain";
                 showToast("📜 已重回凡尘模式：启用本地经典天道考验卡。", "stone");
